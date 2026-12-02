@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">SpamGuard</string>
+    <string name="brand_subtitle">Détecteur de SMS frauduleux</string>
+    <string name="placeholder_title">SpamGuard</string>
+    <string name="placeholder_body">Le squelette Android est prêt.\nLes écrans arrivent aux étapes suivantes du TP.</string>
+</resources>
