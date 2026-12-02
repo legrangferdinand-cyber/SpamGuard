@@ -11,7 +11,9 @@ par une API FastAPI. Une application Android en MVVM l'interroge avec Retrofit.
 ```
 SpamGuard/
 ├── ml/
-│   ├── data/SMSSpamCollection   ← dataset SMS Spam Collection (UCI)
+│   ├── data/
+│   │   ├── SMSSpamCollection    ← dataset SMS Spam Collection (UCI)
+│   │   └── README_dataset.txt   ← documentation d'origine du dataset
 │   ├── modele/                  ← généré par train.py (joblib + metrics.json)
 │   └── train.py
 ├── api/
@@ -28,11 +30,51 @@ texte et affiche la réponse.
 
 ## Dataset
 
-- **SMS Spam Collection** : 5 574 SMS réels en anglais, étiquetés `ham` (normal) ou `spam`.
-- Format : `label<TAB>message`, un message par ligne.
-- Licence CC BY 4.0.
-- Citation : Almeida, T. & Hidalgo, J. (2011). *SMS Spam Collection* [Dataset]. UCI Machine
-  Learning Repository. <https://doi.org/10.24432/C5CC84>
+**SMS Spam Collection v.1** — 5 574 SMS réels en anglais, étiquetés `ham` (message légitime)
+ou `spam`.
+
+| Classe | Messages | Part |
+|--------|---------:|-----:|
+| `ham`  | 4 827    | 86,6 % |
+| `spam` | 747      | 13,4 % |
+| **Total** | **5 574** | **100 %** |
+
+Le corpus est **déséquilibré** (13,4 % de spams) : c'est pourquoi l'exactitude seule est
+trompeuse et qu'il faut regarder précision, rappel et F1 sur la classe spam (voir les
+questions de cours plus bas).
+
+### Composition du corpus
+
+Le corpus a été compilé à partir de sources libres ou libres pour la recherche :
+
+- **425 spams** extraits manuellement du forum britannique *Grumbletext* ;
+- **450 ham** issus de la thèse de Caroline Tagg (Université de Birmingham) ;
+- **3 375 ham** du *NUS SMS Corpus* (National University of Singapore) ;
+- **1 002 ham** et **322 spams** du *SMS Spam Corpus v0.1 Big* de José María Gómez Hidalgo.
+
+### Format
+
+Un message par ligne, deux colonnes séparées par une **tabulation** :
+
+```
+ham   Ok lar... Joking wif u oni...
+spam  Free entry in 2 a wkly comp to win FA Cup final tkts 21st May 2005...
+```
+
+Les messages ne sont pas triés chronologiquement. Fichier :
+`ml/data/SMSSpamCollection` (477 907 octets). La documentation d'origine est conservée dans
+`ml/data/README_dataset.txt`.
+
+### Licence et citation
+
+- Licence **CC BY 4.0** : partage et modification autorisés avec attribution de la source.
+- Copyright © Tiago Agostinho de Almeida et José María Gómez Hidalgo.
+- Citation du dataset :
+  > Almeida, T. & Hidalgo, J. (2011). *SMS Spam Collection* [Dataset].
+  > UCI Machine Learning Repository. <https://doi.org/10.24432/C5CC84>
+- Article associé :
+  > Almeida, T.A., Gómez Hidalgo, J.M., Yamakami, A. *Contributions to the study of SMS Spam
+  > Filtering: New Collection and Results*. ACM DOCENG'11, Mountain View, CA, USA, 2011.
 
 Le dataset est en anglais : le modèle reconnaîtra mal les arnaques en français (limite connue,
 piste de bonus).
