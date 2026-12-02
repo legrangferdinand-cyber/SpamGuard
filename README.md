@@ -61,6 +61,38 @@ python ml/train.py
 
 Génère `ml/modele/spam_model.joblib` et `ml/modele/metrics.json`.
 
+### Résultats obtenus (jeu de test : 1 115 SMS, dont 149 spams)
+
+| Modèle | Exactitude | Précision spam | Rappel spam | F1 spam |
+|---|---|---|---|---|
+| Naive Bayes | 0,9874 | 0,993 | 0,913 | **0,951** |
+| Régression logistique | 0,9830 | 0,939 | 0,933 | 0,936 |
+
+Matrice de confusion du modèle retenu (Naive Bayes) :
+
+```
+                  prédit ham   prédit spam
+vrai ham              965           1
+vrai spam              13         136
+```
+
+Le modèle retenu est **Naive Bayes** (meilleur F1 sur la classe spam). Il rate 13 spams
+(faux négatifs) et ne bloque qu'un seul message légitime (faux positif).
+
+### Questions de cours
+
+1. **Un modèle qui répond toujours `ham`** aurait une exactitude de **86,6 %**
+   (966 ham sur 1 115 dans le jeu de test, soit la part des ham dans le dataset). L'exactitude
+   seule est trompeuse car le dataset est déséquilibré : ce modèle a l'air « bon » alors qu'il
+   ne détecte **aucun** spam (rappel = 0). Il faut regarder la précision, le rappel, le F1 sur
+   la classe spam et la matrice de confusion.
+2. **L'erreur la plus grave est le faux négatif** : une arnaque classée `ham` passe et
+   l'utilisateur peut se faire piéger. Un faux positif (message légitime signalé) est
+   pénible mais sans danger direct. La métrique à surveiller en priorité est donc le
+   **rappel (recall) sur la classe spam**, en le lisant avec la précision et le F1 pour ne pas
+   transformer l'application en filtre qui bloque tout.
+
+
 ## Lancer l'API
 
 ```bash
