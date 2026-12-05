@@ -6,6 +6,13 @@ mobiles* (Licence 3, Sup'Ptic).
 Un modèle de Machine Learning entraîné en Python (TF-IDF + classifieur scikit-learn) est exposé
 par une API FastAPI. Une application Android en MVVM l'interroge avec Retrofit.
 
+## Binôme
+
+| Rôle | Nom |
+|------|-----|
+| **Étudiant A** | ETOUNDI FERDINAND LE GRANG |
+| **Étudiant B** | HADJA BEBE |
+
 ## Architecture
 
 ```
@@ -170,15 +177,15 @@ L'URL de l'API est définie par `BuildConfig.API_BASE_URL` (`http://10.0.2.2:800
 
 ## Organisation Git
 
-| Étape | Branche                    | Qui        | Contenu                              |
-|-------|----------------------------|------------|--------------------------------------|
-| 0     | `main`, `develop`          | Étudiant A | Dépôt, environnement, dataset        |
-| 1     | `feature/ml-training`      | Étudiant A | Entraînement et évaluation du modèle |
-| 2     | `feature/api`              | Étudiant A | API FastAPI                          |
-| 3     | `feature/android-network`  | Étudiant B | Retrofit, Repository, ViewModel      |
-| 4     | `feature/android-analyse`  | Étudiant B | Écran d'analyse                      |
-| 5     | `feature/android-historique` | Étudiant A | Écran historique                   |
-| 6     | `feature/android-modele`   | Étudiant B | Écran « À propos du modèle »         |
-| 7     | `develop` → `main`         | Les deux   | Release v1.0                         |
+| Étape | Branche                    | Qui                        | Contenu                              |
+|-------|----------------------------|----------------------------|--------------------------------------|
+| 0     | `main`, `develop`          | ETOUNDI FERDINAND LE GRANG | Dépôt, environnement, dataset        |
+| 1     | `feature/ml-training`      | ETOUNDI FERDINAND LE GRANG | Entraînement et évaluation du modèle |
+| 2     | `feature/api`              | ETOUNDI FERDINAND LE GRANG | API FastAPI                          |
+| 3     | `feature/android-network`  | HADJA BEBE                 | Retrofit, Repository, ViewModel      |
+| 4     | `feature/android-analyse`  | HADJA BEBE                 | Écran d'analyse                      |
+| 5     | `feature/android-historique` | ETOUNDI FERDINAND LE GRANG | Écran historique                   |
+| 6     | `feature/android-modele`   | HADJA BEBE                 | Écran « À propos du modèle »         |
+| 7     | `develop` → `main`         | Les deux                   | Release v1.0                         |
 
 Chaque étape fait l'objet d'une Pull Request vers `develop`.
