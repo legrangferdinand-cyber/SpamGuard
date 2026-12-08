@@ -3,9 +3,17 @@ plugins {
 }
 
 // URL de l'API. Par défaut l'émulateur (10.0.2.2 = PC hôte). Pour un téléphone
-// réel branché en USB : lancer l'API puis `adb reverse tcp:8000 tcp:8000`,
-// et compiler avec -PapiBaseUrl=http://127.0.0.1:8000/
-def apiBaseUrl = project.findProperty('apiBaseUrl') ?: 'http://10.0.2.2:8000/'
+// réel branché en USB : lancer l'API puis `adb reverse tcp:8000 tcp:8000`, et
+// définir apiBaseUrl=http://127.0.0.1:8000/ dans android/local.properties
+// (non versionné) ou compiler avec -PapiBaseUrl=http://127.0.0.1:8000/
+def localProperties = new Properties()
+def localPropertiesFile = rootProject.file('local.properties')
+if (localPropertiesFile.exists()) {
+    localPropertiesFile.withInputStream { localProperties.load(it) }
+}
+def apiBaseUrl = project.findProperty('apiBaseUrl')
+        ?: localProperties.getProperty('apiBaseUrl')
+        ?: 'http://10.0.2.2:8000/'
 
 android {
     namespace 'com.supptic.spamguard'
