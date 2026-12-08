@@ -173,7 +173,18 @@ Réponse de `POST /api/analyser` :
 ## Application Android
 
 Ouvrir le dossier `android/` dans Android Studio, puis lancer sur un émulateur (API 24+).
-L'URL de l'API est définie par `BuildConfig.API_BASE_URL` (`http://10.0.2.2:8000/`).
+L'URL de l'API est définie par `BuildConfig.API_BASE_URL` (`http://10.0.2.2:8000/` par défaut).
+
+**Téléphone réel branché en USB** : lancer l'API, puis
+
+```bash
+adb reverse tcp:8000 tcp:8000
+cd android && gradlew assembleDebug -PapiBaseUrl=http://127.0.0.1:8000/
+adb install -r app/build/outputs/apk/debug/app-debug.apk
+```
+
+Le pont `adb reverse` fait pointer `127.0.0.1:8000` du téléphone vers le PC, sans dépendre du
+Wi-Fi ni de l'adresse IP de la machine. Il est à recréer après chaque reconnexion USB.
 
 Écrans disponibles : analyse d'un SMS, **historique** des analyses de la session (menu ☰ de la
 barre d'outils, bouton « Tout effacer ») et « À propos du modèle ».

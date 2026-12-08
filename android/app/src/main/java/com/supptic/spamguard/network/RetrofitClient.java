@@ -1,5 +1,7 @@
 package com.supptic.spamguard.network;
 
+import com.supptic.spamguard.BuildConfig;
+
 import java.util.concurrent.TimeUnit;
 
 import okhttp3.OkHttpClient;
@@ -8,8 +10,9 @@ import retrofit2.converter.gson.GsonConverterFactory;
 
 public class RetrofitClient {
 
-    // Émulateur -> PC hôte, port de uvicorn. Téléphone réel : "http://192.168.x.x:8000/"
-    private static final String BASE_URL = "http://10.0.2.2:8000/";
+    // Définie dans app/build.gradle (BuildConfig.API_BASE_URL) : émulateur par défaut,
+    // surchargeable pour un téléphone réel via -PapiBaseUrl=http://127.0.0.1:8000/
+    private static final String BASE_URL = BuildConfig.API_BASE_URL;
     private static ApiService api;
 
     public static synchronized ApiService getApi() {
