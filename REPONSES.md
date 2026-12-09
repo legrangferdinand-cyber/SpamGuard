@@ -207,3 +207,21 @@ message renvoyé par l'API.
 Ce fichier ne servait qu'à autoriser le **HTTP en clair** vers les adresses de développement
 (`localhost`, `127.0.0.1`, `10.0.2.2`). L'API hébergée est en **HTTPS**, chiffré avec un
 certificat reconnu : Android l'autorise par défaut. La permission `INTERNET` suffit donc.
+
+## Captures du test sur téléphone réel
+
+### Serveur en ligne
+
+![SpamGuard sur téléphone — serveur en ligne, capture de 14 h 59](captures/serveur-en-ligne-14h59.jpg)
+
+### Serveur hors ligne en mode avion
+
+![SpamGuard sur téléphone — serveur hors ligne en mode avion](captures/serveur-hors-ligne-mode-avion.jpg)
+
+### Capture complémentaire : serveur en ligne
+
+![SpamGuard sur téléphone — serveur en ligne, capture de 13 h 22](captures/serveur-en-ligne-13h22.jpg)
+
+### Visuel d’icône fourni
+
+![Concept visuel de l’icône SpamGuard fourni](captures/concept-icone-spamguard.jpg)

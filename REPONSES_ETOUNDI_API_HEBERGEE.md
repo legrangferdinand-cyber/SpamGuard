@@ -192,16 +192,16 @@ L'API hébergée utilise maintenant HTTPS (`https://spamguard.sikapal.org`), ce 
 
 | Pastille verte | Pastille rouge |
 |---|---|
-| ![Serveur en ligne](captures/etoundi/pastille-verte-1.jpeg) | ![Serveur hors ligne](captures/etoundi/pastille-rouge.jpeg) |
+| ![Serveur en ligne](captures/serveur-en-ligne-14h59.jpg) | ![Serveur hors ligne](captures/serveur-hors-ligne-mode-avion.jpg) |
 
 Autres captures :
 
 | Pastille verte (2ᵉ prise) | Logo SpamGuard |
 |---|---|
-| ![Serveur en ligne](captures/etoundi/pastille-verte-2.jpeg) | ![Logo SpamGuard](captures/etoundi/logo-spamguard.jpeg) |
+| ![Serveur en ligne](captures/serveur-en-ligne-13h22.jpg) | ![Logo SpamGuard](captures/concept-icone-spamguard.jpg) |
 
-Les fichiers sont dans le dossier `captures/etoundi/` :
-- `pastille-verte-1.jpeg`
-- `pastille-rouge.jpeg`
-- `pastille-verte-2.jpeg`
-- `logo-spamguard.jpeg`
+Les fichiers sont dans le dossier `captures/` :
+- `serveur-en-ligne-14h59.jpg`
+- `serveur-hors-ligne-mode-avion.jpg`
+- `serveur-en-ligne-13h22.jpg`
+- `concept-icone-spamguard.jpg`
