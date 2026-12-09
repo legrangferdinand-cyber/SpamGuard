@@ -165,6 +165,12 @@ Comportement de la pastille :
 | `SUCCES` avec `statut == "ok"` | Serveur en ligne | `safe` (vert) |
 | `ERREUR` (ou statut inattendu) | Serveur hors ligne | `danger` (rouge) |
 
+> **Captures réelles sur téléphone** (TECNO KL4, Android 14) : `captures/pastille_verte_etoundi.png`
+> (pastille verte, « Serveur en ligne ») et `captures/pastille_rouge_etoundi.png` (pastille rouge,
+> « Serveur hors ligne » en mode avion avec Wi-Fi et données coupés). Ces deux images sont aussi
+> affichées dans le tableau « Captures » du `README.md`.
+
+
 ### Partie D — Comprendre les erreurs réseau
 
 `onFailure` construit désormais le message avec `t.getClass().getSimpleName()` et

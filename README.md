@@ -150,6 +150,13 @@ Les réponses détaillées (questions des étapes 1 et 5, test d'un SMS françai
 |---|---|---|---|
 | ![](captures/spam.png) | ![](captures/fiable.png) | ![](captures/historique.png) | ![](captures/modele.png) |
 
+Partie finale — pastille d'état du serveur, prises sur le téléphone réel utilisé (TECNO KL4,
+Android 14) :
+
+| Serveur en ligne (pastille verte) | Serveur hors ligne (pastille rouge, mode avion) |
+|---|---|
+| ![](captures/pastille_verte_etoundi.png) | ![](captures/pastille_rouge_etoundi.png) |
+
 
 ## Lancer l'API
 
