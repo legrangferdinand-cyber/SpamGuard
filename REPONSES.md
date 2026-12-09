@@ -131,8 +131,8 @@ Java qui correspond à la réponse de `/api/analyser` est `model/ReponseAnalyse.
 4. L'exemple d'arnaque (« WINNER!! … claim code KL341 ») affiche bien la **carte rouge**
    « Arnaque probable », confiance 100 %.
 
-5. **Icône** : l'APK utilise une icône personnalisée (bouclier blanc avec coche verte sur
-   fond bleu `#1E3A8A`), déclinée dans les dossiers `mipmap-*`.
+5. **Icône** : l'APK utilise une icône personnalisée (robot anti-spam néon sur fond noir),
+   déclinée dans les dossiers `mipmap-*` (`ic_launcher.png` et `ic_launcher_foreground.png`).
 
 **Indice — URL de base sans `/` final** : Retrofit lève immédiatement une
 `IllegalArgumentException` :

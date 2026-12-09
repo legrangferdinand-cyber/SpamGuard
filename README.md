@@ -141,8 +141,8 @@ Le modèle retenu est **Naive Bayes** (meilleur F1 sur la classe spam). Il rate 
    **rappel (recall) sur la classe spam**, en le lisant avec la précision et le F1 pour ne pas
    transformer l'application en filtre qui bloque tout.
 
-Les réponses détaillées (questions des étapes 1 et 5, test d'un SMS français) sont dans
-[REPONSES.md](REPONSES.md).
+Les réponses détaillées (questions des étapes 1 et 5, test d'un SMS français, partie finale)
+sont dans [REPONSES.md](REPONSES.md).
 
 ### Captures
 
