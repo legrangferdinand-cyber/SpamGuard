@@ -185,13 +185,23 @@ L'API hébergée utilise maintenant HTTPS (`https://spamguard.sikapal.org`), ce 
 
 ---
 
-## Captures à fournir
+## Captures prises sur un vrai téléphone
 
-Deux captures prises sur un vrai téléphone sont à joindre à la Pull Request :
-
-1. **Pastille verte** : « Serveur en ligne » (connexion active).
+1. **Pastille verte** : « Serveur en ligne » (connexion Wi-Fi / 4G active).
 2. **Pastille rouge** : « Serveur hors ligne » (mode avion activé).
 
-Ces captures sont disponibles dans le dossier `captures/` :
-- `captures/pastille_verte.png`
-- `captures/pastille_rouge.png`
+| Pastille verte | Pastille rouge |
+|---|---|
+| ![Serveur en ligne](captures/etoundi/pastille-verte-1.jpeg) | ![Serveur hors ligne](captures/etoundi/pastille-rouge.jpeg) |
+
+Autres captures :
+
+| Pastille verte (2ᵉ prise) | Logo SpamGuard |
+|---|---|
+| ![Serveur en ligne](captures/etoundi/pastille-verte-2.jpeg) | ![Logo SpamGuard](captures/etoundi/logo-spamguard.jpeg) |
+
+Les fichiers sont dans le dossier `captures/etoundi/` :
+- `pastille-verte-1.jpeg`
+- `pastille-rouge.jpeg`
+- `pastille-verte-2.jpeg`
+- `logo-spamguard.jpeg`
