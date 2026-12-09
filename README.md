@@ -181,10 +181,15 @@ Réponse de `POST /api/analyser` :
 
 ## Application Android
 
-Ouvrir le dossier `android/` dans Android Studio, puis lancer sur un émulateur (API 24+).
-L'URL de l'API est définie par `BuildConfig.API_BASE_URL` (`http://10.0.2.2:8000/` par défaut).
+Ouvrir le dossier `android/` dans Android Studio, puis lancer sur un téléphone (API 24+).
+L'URL de l'API est définie par `BuildConfig.API_BASE_URL`
+(`https://spamguard.sikapal.org/` par défaut, surchargeable avec `-PapiBaseUrl=...`).
 
-**Téléphone réel branché en USB** : lancer l'API, puis
+L'en-tête de l'écran d'analyse affiche une **pastille d'état du serveur** (« Vérification… »,
+« Serveur en ligne » en vert, « Serveur hors ligne » en rouge), vérifiée à chaque retour sur
+l'écran et au clic sur la pastille.
+
+**Ancienne configuration locale (facultative)** : pour utiliser l'API sur le PC,
 
 ```bash
 adb reverse tcp:8000 tcp:8000
