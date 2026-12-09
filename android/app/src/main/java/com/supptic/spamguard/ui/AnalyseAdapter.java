@@ -1,5 +1,6 @@
 package com.supptic.spamguard.ui;
 
+import android.content.Context;
 import android.content.res.ColorStateList;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -10,80 +11,92 @@ import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.core.content.ContextCompat;
 import androidx.core.widget.ImageViewCompat;
-import androidx.recyclerview.widget.DiffUtil;
-import androidx.recyclerview.widget.ListAdapter;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.supptic.spamguard.R;
 import com.supptic.spamguard.model.Analyse;
+import com.supptic.spamguard.model.ReponseAnalyse;
 
 import java.text.SimpleDateFormat;
+import java.util.ArrayList;
 import java.util.Date;
+import java.util.List;
 import java.util.Locale;
 
-public class AnalyseAdapter extends ListAdapter<Analyse, AnalyseAdapter.AnalyseViewHolder> {
+/** Affiche l'historique des analyses de la session. */
+public class AnalyseAdapter extends RecyclerView.Adapter<AnalyseAdapter.VueAnalyse> {
 
-    public AnalyseAdapter() {
-        super(DIFF);
+    private final List<Analyse> analyses = new ArrayList<>();
+    private final SimpleDateFormat formatDate =
+            new SimpleDateFormat("dd/MM/yyyy HH:mm", Locale.FRANCE);
+
+    /** Remplace le contenu affiché par la liste fournie (la plus récente en tête). */
+    public void soumettre(List<Analyse> nouvelles) {
+        analyses.clear();
+        if (nouvelles != null) {
+            analyses.addAll(nouvelles);
+        }
+        notifyDataSetChanged();
     }
 
     @NonNull
     @Override
-    public AnalyseViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-        View v = LayoutInflater.from(parent.getContext())
+    public VueAnalyse onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
+        View vue = LayoutInflater.from(parent.getContext())
                 .inflate(R.layout.item_analyse, parent, false);
-        return new AnalyseViewHolder(v);
+        return new VueAnalyse(vue);
     }
 
     @Override
-    public void onBindViewHolder(@NonNull AnalyseViewHolder holder, int position) {
-        holder.bind(getItem(position));
+    public void onBindViewHolder(@NonNull VueAnalyse holder, int position) {
+        holder.afficher(analyses.get(position));
     }
 
-    static class AnalyseViewHolder extends RecyclerView.ViewHolder {
-        private static final SimpleDateFormat HEURE = new SimpleDateFormat("HH:mm", Locale.FRANCE);
+    @Override
+    public int getItemCount() {
+        return analyses.size();
+    }
 
-        private final ImageView ivIcone;
-        private final TextView tvTexte, tvVerdict, tvHeure, tvPourcentage;
+    class VueAnalyse extends RecyclerView.ViewHolder {
 
-        AnalyseViewHolder(@NonNull View itemView) {
+        private final ImageView ivVerdict;
+        private final TextView tvTexte;
+        private final TextView tvDetails;
+        private final TextView tvBadge;
+
+        VueAnalyse(@NonNull View itemView) {
             super(itemView);
-            ivIcone = itemView.findViewById(R.id.ivIcone);
+            ivVerdict = itemView.findViewById(R.id.ivVerdict);
             tvTexte = itemView.findViewById(R.id.tvTexte);
-            tvVerdict = itemView.findViewById(R.id.tvVerdict);
-            tvHeure = itemView.findViewById(R.id.tvHeure);
-            tvPourcentage = itemView.findViewById(R.id.tvPourcentage);
+            tvDetails = itemView.findViewById(R.id.tvDetails);
+            tvBadge = itemView.findViewById(R.id.tvBadge);
         }
 
-        void bind(Analyse a) {
-            boolean spam = a.getReponse().isSpam();
-            int couleur = ContextCompat.getColor(itemView.getContext(), spam ? R.color.danger : R.color.safe);
-            int fond = ContextCompat.getColor(itemView.getContext(),
+        void afficher(Analyse analyse) {
+            Context contexte = itemView.getContext();
+            ReponseAnalyse reponse = analyse.getReponse();
+            boolean spam = reponse.isSpam();
+
+            int couleur = ContextCompat.getColor(contexte,
+                    spam ? R.color.danger : R.color.safe);
+            int fond = ContextCompat.getColor(contexte,
                     spam ? R.color.danger_container : R.color.safe_container);
 
-            ivIcone.setImageResource(spam ? R.drawable.ic_dangerous : R.drawable.ic_check_circle);
-            ivIcone.setBackgroundTintList(ColorStateList.valueOf(fond));
-            ImageViewCompat.setImageTintList(ivIcone, ColorStateList.valueOf(couleur));
+            tvTexte.setText(analyse.getTexte().trim());
 
-            tvTexte.setText(a.getTexte());
-            tvVerdict.setText(spam ? R.string.verdict_spam : R.string.verdict_fiable);
-            tvVerdict.setTextColor(couleur);
-            tvHeure.setText("· " + HEURE.format(new Date(a.getHorodatage())));
-            tvPourcentage.setText(itemView.getContext()
-                    .getString(R.string.pourcentage_format, a.getReponse().getConfiance()));
-            tvPourcentage.setTextColor(couleur);
+            tvBadge.setText(spam ? R.string.badge_spam : R.string.badge_fiable);
+            tvBadge.setBackgroundTintList(ColorStateList.valueOf(couleur));
+
+            ivVerdict.setImageResource(spam
+                    ? R.drawable.ic_dangerous
+                    : R.drawable.ic_check_circle);
+            ivVerdict.setBackgroundTintList(ColorStateList.valueOf(fond));
+            ImageViewCompat.setImageTintList(ivVerdict, ColorStateList.valueOf(couleur));
+
+            tvDetails.setText(contexte.getString(
+                    R.string.details_analyse_format,
+                    formatDate.format(new Date(analyse.getHorodatage())),
+                    reponse.getConfiance()));
         }
     }
-
-    private static final DiffUtil.ItemCallback<Analyse> DIFF = new DiffUtil.ItemCallback<Analyse>() {
-        @Override
-        public boolean areItemsTheSame(@NonNull Analyse a, @NonNull Analyse b) {
-            return a.getHorodatage() == b.getHorodatage();
-        }
-
-        @Override
-        public boolean areContentsTheSame(@NonNull Analyse a, @NonNull Analyse b) {
-            return a.getTexte().equals(b.getTexte());
-        }
-    };
 }
