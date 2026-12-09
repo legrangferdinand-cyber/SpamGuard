@@ -13,7 +13,7 @@ if (localPropertiesFile.exists()) {
 }
 def apiBaseUrl = project.findProperty('apiBaseUrl')
         ?: localProperties.getProperty('apiBaseUrl')
-        ?: 'http://10.0.2.2:8000/'
+        ?: 'https://spamguard.sikapal.org/'
 
 android {
     namespace 'com.supptic.spamguard'

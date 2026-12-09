@@ -159,7 +159,7 @@ uvicorn main:app --reload --host 0.0.0.0 --port 8000
 ```
 
 - Documentation Swagger : <http://localhost:8000/docs>
-- Depuis l'émulateur Android, l'hôte est joignable sur `http://10.0.2.2:8000/`.
+- **API hébergée** (partie finale) : <https://spamguard.sikapal.org> (`/docs`, `/api/sante`).
 
 ### Contrat d'API
 
@@ -181,10 +181,11 @@ Réponse de `POST /api/analyser` :
 
 ## Application Android
 
-Ouvrir le dossier `android/` dans Android Studio, puis lancer sur un émulateur (API 24+).
-L'URL de l'API est définie par `BuildConfig.API_BASE_URL` (`http://10.0.2.2:8000/` par défaut).
+Ouvrir le dossier `android/` dans Android Studio, puis lancer sur un téléphone (API 24+).
+L'URL de l'API est définie par `BuildConfig.API_BASE_URL`
+(`https://spamguard.sikapal.org/` par défaut, surchargeable par `-PapiBaseUrl=...`).
 
-**Téléphone réel branché en USB** : lancer l'API, puis
+**Ancienne configuration locale (facultative)** : pour utiliser l'API sur le PC,
 
 ```bash
 adb reverse tcp:8000 tcp:8000
