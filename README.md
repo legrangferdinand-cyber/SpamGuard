@@ -150,6 +150,10 @@ Les réponses détaillées (questions des étapes 1 et 5, test d'un SMS françai
 |---|---|---|---|
 | ![](captures/spam.png) | ![](captures/fiable.png) | ![](captures/historique.png) | ![](captures/modele.png) |
 
+| Pastille verte (serveur joignable) | Pastille rouge (mode avion) |
+|---|---|
+| ![](captures/pastille_verte.png) | ![](captures/pastille_rouge.png) |
+
 
 ## Lancer l'API
 
