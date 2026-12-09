@@ -2,10 +2,10 @@ plugins {
     id 'com.android.application'
 }
 
-// URL de l'API. Par défaut l'émulateur (10.0.2.2 = PC hôte). Pour un téléphone
-// réel branché en USB : lancer l'API puis `adb reverse tcp:8000 tcp:8000`, et
-// définir apiBaseUrl=http://127.0.0.1:8000/ dans android/local.properties
-// (non versionné) ou compiler avec -PapiBaseUrl=http://127.0.0.1:8000/
+// URL de l'API. Par défaut le serveur hébergé (HTTPS). Pour travailler en local :
+// lancer uvicorn puis compiler avec -PapiBaseUrl=http://10.0.2.2:8000/ (émulateur)
+// ou -PapiBaseUrl=http://127.0.0.1:8000/ après `adb reverse tcp:8000 tcp:8000`
+// (téléphone réel en USB).
 def localProperties = new Properties()
 def localPropertiesFile = rootProject.file('local.properties')
 if (localPropertiesFile.exists()) {
@@ -13,7 +13,7 @@ if (localPropertiesFile.exists()) {
 }
 def apiBaseUrl = project.findProperty('apiBaseUrl')
         ?: localProperties.getProperty('apiBaseUrl')
-        ?: 'http://10.0.2.2:8000/'
+        ?: 'https://spamguard.sikapal.org/'
 
 android {
     namespace 'com.supptic.spamguard'
@@ -28,8 +28,8 @@ android {
 
         testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
 
-        // URL de l'API vue depuis l'émulateur Android.
-        // 10.0.2.2 = localhost de la machine hôte. Surchargeable avec -PapiBaseUrl=...
+        // URL de l'API (serveur hébergé par défaut).
+        // Surchargeable avec -PapiBaseUrl=... pour le développement local.
         buildConfigField 'String', 'API_BASE_URL', "\"${apiBaseUrl}\""
     }
 

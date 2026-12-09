@@ -141,14 +141,18 @@ Le modèle retenu est **Naive Bayes** (meilleur F1 sur la classe spam). Il rate 
    **rappel (recall) sur la classe spam**, en le lisant avec la précision et le F1 pour ne pas
    transformer l'application en filtre qui bloque tout.
 
-Les réponses détaillées (questions des étapes 1 et 5, test d'un SMS français) sont dans
-[REPONSES.md](REPONSES.md).
+Les réponses détaillées (questions des étapes 1 et 5, test d'un SMS français, partie finale)
+sont dans [REPONSES.md](REPONSES.md).
 
 ### Captures
 
 | Analyse (arnaque) | Analyse (fiable) | Historique | Modèle |
 |---|---|---|---|
 | ![](captures/spam.png) | ![](captures/fiable.png) | ![](captures/historique.png) | ![](captures/modele.png) |
+
+| Pastille verte (serveur joignable) | Pastille rouge (mode avion) |
+|---|---|
+| ![](captures/pastille_verte.png) | ![](captures/pastille_rouge.png) |
 
 
 ## Lancer l'API
@@ -159,7 +163,7 @@ uvicorn main:app --reload --host 0.0.0.0 --port 8000
 ```
 
 - Documentation Swagger : <http://localhost:8000/docs>
-- Depuis l'émulateur Android, l'hôte est joignable sur `http://10.0.2.2:8000/`.
+- **API hébergée** (partie finale) : <https://spamguard.sikapal.org> (`/docs`, `/api/sante`).
 
 ### Contrat d'API
 
@@ -181,10 +185,11 @@ Réponse de `POST /api/analyser` :
 
 ## Application Android
 
-Ouvrir le dossier `android/` dans Android Studio, puis lancer sur un émulateur (API 24+).
-L'URL de l'API est définie par `BuildConfig.API_BASE_URL` (`http://10.0.2.2:8000/` par défaut).
+Ouvrir le dossier `android/` dans Android Studio, puis lancer sur un téléphone (API 24+).
+L'URL de l'API est définie par `BuildConfig.API_BASE_URL`
+(`https://spamguard.sikapal.org/` par défaut, surchargeable par `-PapiBaseUrl=...`).
 
-**Téléphone réel branché en USB** : lancer l'API, puis
+**Ancienne configuration locale (facultative)** : pour utiliser l'API sur le PC,
 
 ```bash
 adb reverse tcp:8000 tcp:8000

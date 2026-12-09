@@ -1,11 +1,14 @@
 package com.supptic.spamguard.data;
 
+import android.util.Log;
+
 import androidx.annotation.NonNull;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 
 import com.google.gson.JsonParser;
 import com.supptic.spamguard.model.Analyse;
+import com.supptic.spamguard.model.EtatServeur;
 import com.supptic.spamguard.model.InfosModele;
 import com.supptic.spamguard.model.ReponseAnalyse;
 import com.supptic.spamguard.model.RequeteAnalyse;
@@ -51,6 +54,10 @@ public class AnalyseRepository {
         executer(api.infosModele(), rappel);
     }
 
+    public void verifierServeur(Rappel<EtatServeur> rappel) {
+        executer(api.etatServeur(), rappel);
+    }
+
     public void viderHistorique() {
         historique.setValue(new ArrayList<>());
     }
@@ -68,8 +75,13 @@ public class AnalyseRepository {
 
             @Override
             public void onFailure(@NonNull Call<T> call, @NonNull Throwable t) {
+                String cause = t.getClass().getSimpleName();
+                if (t.getMessage() != null && !t.getMessage().isEmpty()) {
+                    cause += " : " + t.getMessage();
+                }
+                Log.e("SpamGuard", "Échec " + call.request().url() + " -> " + cause, t);
                 rappel.surResultat(Resultat.erreur(
-                        "Serveur injoignable. Vérifiez que l'API (uvicorn) est démarrée."));
+                        "Impossible de joindre le serveur (" + cause + ")"));
             }
         });
     }

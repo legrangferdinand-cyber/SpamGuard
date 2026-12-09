@@ -21,6 +21,11 @@
     <string name="conseil_fiable">Rien de suspect détecté. Restez tout de même prudent si l’on vous demande de l’argent ou un code.</string>
     <string name="note_modele">Modèle entraîné sur des SMS en anglais (SMS Spam Collection, UCI).</string>
 
+    <!-- Pastille d'état du serveur -->
+    <string name="serveur_verification">Vérification…</string>
+    <string name="serveur_en_ligne">Serveur en ligne</string>
+    <string name="serveur_hors_ligne">Serveur hors ligne</string>
+
     <string name="texte_exemple_arnaque">WINNER!! As a valued network customer you have been selected to receive a 900 prize reward! To claim call 09061701461. Claim code KL341.</string>
     <string name="texte_exemple_normal">Hey, are we still meeting at the library at 5pm? Let me know if you’re running late.</string>
 
