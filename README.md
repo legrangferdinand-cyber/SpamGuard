@@ -141,6 +141,15 @@ Le modèle retenu est **Naive Bayes** (meilleur F1 sur la classe spam). Il rate 
    **rappel (recall) sur la classe spam**, en le lisant avec la précision et le F1 pour ne pas
    transformer l'application en filtre qui bloque tout.
 
+Les réponses détaillées (questions des étapes 1 et 5, test d'un SMS français) sont dans
+[REPONSES.md](REPONSES.md).
+
+### Captures
+
+| Analyse (arnaque) | Analyse (fiable) | Historique | Modèle |
+|---|---|---|---|
+| ![](captures/spam.png) | ![](captures/fiable.png) | ![](captures/historique.png) | ![](captures/modele.png) |
+
 
 ## Lancer l'API
 
@@ -173,7 +182,42 @@ Réponse de `POST /api/analyser` :
 ## Application Android
 
 Ouvrir le dossier `android/` dans Android Studio, puis lancer sur un émulateur (API 24+).
-L'URL de l'API est définie par `BuildConfig.API_BASE_URL` (`http://10.0.2.2:8000/`).
+L'URL de l'API est définie par `BuildConfig.API_BASE_URL` (`http://10.0.2.2:8000/` par défaut).
+
+**Téléphone réel branché en USB** : lancer l'API, puis
+
+```bash
+adb reverse tcp:8000 tcp:8000
+cd android && gradlew assembleDebug -PapiBaseUrl=http://127.0.0.1:8000/
+adb install -r app/build/outputs/apk/debug/app-debug.apk
+```
+
+Le pont `adb reverse` fait pointer `127.0.0.1:8000` du téléphone vers le PC, sans dépendre du
+Wi-Fi ni de l'adresse IP de la machine. Il est à recréer après chaque reconnexion USB.
+
+Écrans disponibles : analyse d'un SMS, **historique** des analyses de la session (menu ☰ de la
+barre d'outils, bouton « Tout effacer ») et « À propos du modèle ».
+
+### Question de cours — l'historique disparaît à la fermeture
+
+L'historique est stocké dans un `MutableLiveData<List<Analyse>>` à l'intérieur du
+`AnalyseRepository`, un singleton conservé **en mémoire**. Le `ViewModel` le protège contre les
+rotations d'écran, mais ni le `ViewModel` ni le singleton ne survivent à la mort du processus :
+quand Android ferme l'application, la RAM est libérée et la liste est perdue.
+
+Pour conserver l'historique entre deux lancements, il faut l'écrire sur le disque, par exemple
+avec **Room** (surcouche SQLite) :
+
+1. créer une entité `AnalyseEntity` (texte, verdict, probabilité, horodatage) et un `AnalyseDao`
+   avec les requêtes `insert`, `deleteAll` et `SELECT * ORDER BY horodatage DESC` ;
+2. dans le repository, remplacer la liste en mémoire par le `LiveData` renvoyé par le DAO ;
+3. après chaque analyse réussie, insérer la ligne dans la base, et implémenter « Tout effacer »
+   avec `deleteAll()`.
+
+Le `ViewModel` et l'interface ne changent pas : ils continuent d'observer un `LiveData`. On peut
+aussi utiliser `SharedPreferences`/`DataStore` (plus simple mais mal adapté à une liste) ou un
+fichier JSON (sans requêtes ni migrations).
+
 
 ## Organisation Git
 
