@@ -62,3 +62,166 @@ variables Java, y compris le singleton et sa liste, sont détruites. Aucune donn
 Une alternative plus légère serait de sérialiser la liste en JSON dans un fichier interne ou
 dans `DataStore`, mais Room est la solution recommandée par le TP et celle qui passe le mieux
 à l'échelle (requêtes, tri, suppression).
+
+## Partie finale — API hébergée (`https://spamguard.sikapal.org`)
+
+Travail individuel — **ETOUNDI FERDINAND LE GRANG**.
+
+### Partie A — Explorer l'API avant de coder
+
+#### 1. Réponse de `/api/sante`
+
+Sur le PC (navigateur / PowerShell) et sur le téléphone :
+
+```json
+{"statut":"ok"}
+```
+
+#### 2. Documentation interactive
+
+La documentation Swagger générée par FastAPI est disponible sur
+<https://spamguard.sikapal.org/docs>.
+
+#### 3. Tableau des routes (relevé sur le serveur hébergé)
+
+| Méthode | URL | Corps envoyé (JSON) | Code HTTP reçu | Réponse (JSON) |
+|---|---|---|---|---|
+| `GET` | `/api/sante` | *(aucun)* | `200` | `{"statut":"ok"}` |
+| `GET` | `/api/modele` | *(aucun)* | `200` | `{"algorithme":"Naive Bayes","exactitude":0.9874,"precision_spam":0.9927,"rappel_spam":0.9128,"f1_spam":0.951,"nb_entrainement":4459,"nb_test":1115,"date_entrainement":"2026-11-11 19:17"}` |
+| `POST` | `/api/analyser` | `{"texte":"WINNER!! You have won a 900 prize. Call 09061701461 to claim code KL341."}` | `200` | `{"spam":true,"label":"spam","probabilite_spam":1.0}` |
+| `POST` | `/api/analyser` (texte vide) | `{"texte":""}` | `422` | `{"status":422,"message":"Le texte doit contenir entre 1 et 1000 caractères."}` |
+
+> Remarque : un texte composé uniquement d'espaces (`"   "`) est refusé de la même façon
+> avec un code `422`, car le serveur applique `strip()` avant de valider.
+
+#### 4. Fichiers Android correspondant aux routes
+
+| Route | Fichier Android | Rôle |
+|---|---|---|
+| `GET /api/sante` | `network/ApiService.java` (`etatServeur()`) | Interface Retrofit décrivant l'appel |
+| `GET /api/modele` | `network/ApiService.java` (`infosModele()`) | Interface Retrofit décrivant l'appel |
+| `POST /api/analyser` | `network/ApiService.java` (`analyser()`) | Interface Retrofit décrivant l'appel |
+| Réponse de `/api/analyser` | `model/ReponseAnalyse.java` | Champs `spam`, `label`, `probabilite_spam` (Gson) |
+| Réponse de `/api/sante` | `model/EtatServeur.java` | Champ `statut` (Gson) |
+| Requête de `/api/analyser` | `model/RequeteAnalyse.java` | Champ `texte` sérialisé en JSON |
+
+L'interface qui décrit **tous** les appels est donc `network/ApiService.java`, et la classe
+Java qui correspond à la réponse de `/api/analyser` est `model/ReponseAnalyse.java`.
+
+### Partie B — Faire pointer l'app vers le serveur
+
+1. **La seule ligne à modifier** est l'URL de base, dans
+   `android/app/build.gradle` :
+
+   ```groovy
+   ?: 'https://spamguard.sikapal.org/'
+   ```
+
+   Elle alimente `BuildConfig.API_BASE_URL`, utilisée par `RetrofitClient`. Aucune autre
+   ligne Java n'a changé.
+
+2. **Retiré** : l'attribut `android:networkSecurityConfig` du `AndroidManifest.xml` et le
+   fichier `res/xml/network_security_config.xml` (ils n'autorisaient le HTTP en clair que
+   vers `localhost`, `127.0.0.1` et `10.0.2.2`).
+   **Conservé** : la permission `android.permission.INTERNET`, indispensable.
+
+3. Ancienne version désinstallée puis nouvelle version installée sur le téléphone réel
+   (voir la procédure `adb` du README).
+
+4. L'exemple d'arnaque (« WINNER!! … claim code KL341 ») affiche bien la **carte rouge**
+   « Arnaque probable », confiance 100 %.
+
+5. **Icône** : l'APK utilise une icône personnalisée (bouclier blanc avec coche verte sur
+   fond bleu `#1E3A8A`), déclinée dans les dossiers `mipmap-*`.
+
+**Indice — URL de base sans `/` final** : Retrofit lève immédiatement une
+`IllegalArgumentException` :
+
+```
+baseUrl must end in /
+```
+
+car il concatène ensuite les chemins relatifs (`api/sante`, `api/analyser`) à cette base.
+
+### Partie C — Appel `GET /api/sante` (état du serveur)
+
+Chaîne respectée : `MainActivity → AnalyseViewModel → AnalyseRepository → ApiService → GET api/sante`,
+puis `LiveData<Resultat<EtatServeur>>` remonte jusqu'à l'Activity (aucun appel Retrofit dans l'Activity).
+
+| Fichier | Ajout |
+|---|---|
+| `model/EtatServeur.java` | Champ `statut` + getter `getStatut()` |
+| `network/ApiService.java` | `@GET("api/sante") Call<EtatServeur> etatServeur();` |
+| `data/AnalyseRepository.java` | `verifierServeur(Rappel<EtatServeur>)` qui réutilise `executer(...)` |
+| `viewmodel/AnalyseViewModel.java` | `MutableLiveData<Resultat<EtatServeur>>`, getter, `verifierServeur()` publiant `CHARGEMENT` |
+| `ui/MainActivity.java` | Observe le LiveData, met à jour `chipServeur`, vérifie dans `onResume()` et au clic |
+| `res/layout/activity_main.xml` | `Chip` `@+id/chipServeur` sous le sous-titre |
+
+Comportement de la pastille :
+
+| État reçu | Texte | Couleur de fond |
+|---|---|---|
+| `CHARGEMENT` | Vérification… | `on_primary_20` (blanc transparent) |
+| `SUCCES` avec `statut == "ok"` | Serveur en ligne | `safe` (vert) |
+| `ERREUR` (ou statut inattendu) | Serveur hors ligne | `danger` (rouge) |
+
+### Partie D — Comprendre les erreurs réseau
+
+`onFailure` construit désormais le message avec `t.getClass().getSimpleName()` et
+`t.getMessage()`, et journalise l'URL fautive avec `Log.e("SpamGuard", …)` dans Logcat.
+
+| # | Situation provoquée | Méthode appelée | Message / exception obtenue | Explication en une phrase |
+|---|---|---|---|---|
+| 1 | Téléphone en **mode avion** | `onFailure` | `UnknownHostException : Unable to resolve host "spamguard.sikapal.org": No address associated with hostname` | Sans réseau, le DNS ne peut pas traduire le nom de domaine en adresse IP. |
+| 2 | **Faute de frappe** dans le domaine (`spamguard.sikapal.orgg`) | `onFailure` | `UnknownHostException : Unable to resolve host "spamguard.sikapal.orgg": No address associated with hostname` | Ce nom de domaine n'existe pas, la résolution DNS échoue. |
+| 3 | URL en **`http://`** au lieu de `https://` | `onFailure` | `UnknownServiceException : CLEARTEXT communication to spamguard.sikapal.org not permitted by network security policy` | Android refuse le trafic HTTP en clair par défaut (et nous avons retiré l'exception locale). |
+| 4 | **Chemin erroné** dans `ApiService` (`api/sant`) | `onResponse` | HTTP `404`, message affiché « Erreur 404 » (corps `{"detail":"Not Found"}`) | Le serveur répond, mais aucune route ne correspond à ce chemin. |
+| 5 | Texte composé **uniquement d'espaces**, envoyé sans contrôle côté app | `onResponse` | HTTP `422`, message « Le texte doit contenir entre 1 et 1000 caractères. » | La requête atteint le serveur, qui rejette la validation métier (texte vide après `strip()`). |
+
+> Après chaque test, le code correct a été rétabli (URL `https://`, chemin `api/sante`,
+> contrôle du texte vide dans l'Activity).
+
+### Questions de compréhension
+
+**1. Une seule ligne Java a changé pour passer de l'API locale à l'API hébergée. Pourquoi le
+reste du code n'a-t-il pas eu besoin d'être modifié ?**
+Parce que l'architecture est découplée : les modèles, le Repository, le ViewModel et les
+écrans ne connaissent que l'interface `ApiService` et des chemins **relatifs**
+(`api/analyser`, `api/sante`). Seule la *base URL* change ; le contrat JSON et les types Java
+restent identiques. Retrofit centralise la configuration réseau dans `RetrofitClient`.
+
+**2. Pourquoi l'adresse `10.0.2.2` fonctionnait-elle dans l'émulateur, mais pas sur un vrai
+téléphone ?**
+`10.0.2.2` est une adresse spéciale de l'émulateur Android qui pointe vers le `localhost` de
+la machine hôte. Sur un téléphone réel, cette adresse n'existe pas sur le réseau : il faut
+une adresse joignable (IP publique ou nom de domaine comme `spamguard.sikapal.org`).
+
+**3. Quelle est la différence entre un appel qui arrive dans `onFailure` et une réponse 404 ou
+422 qui arrive dans `onResponse` ?**
+`onFailure` signifie qu'**aucune réponse HTTP** n'a été reçue : problème de transport (DNS,
+réseau coupé, TLS, timeout). Une réponse 404 ou 422 arrive dans `onResponse` : le serveur a
+bien répondu, mais avec un code d'erreur ; l'app lit alors `errorBody()` pour afficher le
+message renvoyé par l'API.
+
+**4. Pourquoi n'avons-nous plus besoin du fichier `network_security_config.xml` ?**
+Ce fichier ne servait qu'à autoriser le **HTTP en clair** vers les adresses de développement
+(`localhost`, `127.0.0.1`, `10.0.2.2`). L'API hébergée est en **HTTPS**, chiffré avec un
+certificat reconnu : Android l'autorise par défaut. La permission `INTERNET` suffit donc.
+
+## Captures du test sur téléphone réel
+
+### Serveur en ligne
+
+![SpamGuard sur téléphone — serveur en ligne, capture de 14 h 59](captures/serveur-en-ligne-14h59.jpg)
+
+### Serveur hors ligne en mode avion
+
+![SpamGuard sur téléphone — serveur hors ligne en mode avion](captures/serveur-hors-ligne-mode-avion.jpg)
+
+### Capture complémentaire : serveur en ligne
+
+![SpamGuard sur téléphone — serveur en ligne, capture de 13 h 22](captures/serveur-en-ligne-13h22.jpg)
+
+### Visuel d’icône fourni
+
+![Concept visuel de l’icône SpamGuard fourni](captures/concept-icone-spamguard.jpg)

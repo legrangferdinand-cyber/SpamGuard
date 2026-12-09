@@ -19,10 +19,13 @@ import androidx.lifecycle.ViewModelProvider;
 import com.google.android.material.appbar.MaterialToolbar;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.card.MaterialCardView;
+import com.google.android.material.chip.Chip;
 import com.google.android.material.progressindicator.LinearProgressIndicator;
 import com.google.android.material.snackbar.Snackbar;
 import com.google.android.material.textfield.TextInputLayout;
 import com.supptic.spamguard.R;
+import com.supptic.spamguard.data.Resultat;
+import com.supptic.spamguard.model.EtatServeur;
 import com.supptic.spamguard.model.ReponseAnalyse;
 import com.supptic.spamguard.viewmodel.AnalyseViewModel;
 
@@ -33,6 +36,7 @@ public class MainActivity extends AppCompatActivity {
     private MaterialButton btnAnalyser;
     private LinearProgressIndicator progress;
     private MaterialCardView cardResultat;
+    private Chip chipServeur;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -43,6 +47,7 @@ public class MainActivity extends AppCompatActivity {
         btnAnalyser = findViewById(R.id.btnAnalyser);
         progress = findViewById(R.id.progress);
         cardResultat = findViewById(R.id.cardResultat);
+        chipServeur = findViewById(R.id.chipServeur);
 
         // Menu de la barre
         MaterialToolbar toolbar = findViewById(R.id.toolbar);
@@ -91,6 +96,41 @@ public class MainActivity extends AppCompatActivity {
         });
 
         btnAnalyser.setOnClickListener(v -> lancerAnalyse());
+
+        // Pastille d'état du serveur : vérification au retour sur l'écran et au clic
+        viewModel.getServeur().observe(this, this::afficherEtatServeur);
+        chipServeur.setOnClickListener(v -> viewModel.verifierServeur());
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (viewModel != null) {
+            viewModel.verifierServeur();
+        }
+    }
+
+    private void afficherEtatServeur(Resultat<EtatServeur> resultat) {
+        int fond;
+        String texte;
+        switch (resultat.etat) {
+            case CHARGEMENT:
+                texte = getString(R.string.serveur_verification);
+                fond = ContextCompat.getColor(this, R.color.on_primary_20);
+                break;
+            case SUCCES:
+                boolean ok = resultat.donnees != null
+                        && "ok".equalsIgnoreCase(resultat.donnees.getStatut());
+                texte = getString(ok ? R.string.serveur_en_ligne : R.string.serveur_hors_ligne);
+                fond = ContextCompat.getColor(this, ok ? R.color.safe : R.color.danger);
+                break;
+            default:
+                texte = getString(R.string.serveur_hors_ligne);
+                fond = ContextCompat.getColor(this, R.color.danger);
+                break;
+        }
+        chipServeur.setText(texte);
+        chipServeur.setChipBackgroundColor(ColorStateList.valueOf(fond));
     }
 
     private void lancerAnalyse() {
