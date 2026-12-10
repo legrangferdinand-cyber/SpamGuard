@@ -150,6 +150,12 @@ Les réponses détaillées (questions des étapes 1 et 5, test d'un SMS françai
 |---|---|---|---|
 | ![](captures/spam.png) | ![](captures/fiable.png) | ![](captures/historique.png) | ![](captures/modele.png) |
 
+Partie finale — pastille d'état du serveur, prises sur mon téléphone réel (TECNO KL4, Android 14) :
+
+| Serveur en ligne (pastille verte) | Serveur hors ligne (pastille rouge, mode avion) |
+|---|---|
+| ![](captures/pastille_verte_hadja.png) | ![](captures/pastille_rouge_hadja.png) |
+
 
 ## Lancer l'API
 
@@ -181,10 +187,15 @@ Réponse de `POST /api/analyser` :
 
 ## Application Android
 
-Ouvrir le dossier `android/` dans Android Studio, puis lancer sur un émulateur (API 24+).
-L'URL de l'API est définie par `BuildConfig.API_BASE_URL` (`http://10.0.2.2:8000/` par défaut).
+Ouvrir le dossier `android/` dans Android Studio, puis lancer sur un téléphone (API 24+).
+L'URL de l'API est définie par `BuildConfig.API_BASE_URL`
+(`https://spamguard.sikapal.org/` par défaut, surchargeable avec `-PapiBaseUrl=...`).
 
-**Téléphone réel branché en USB** : lancer l'API, puis
+L'en-tête de l'écran d'analyse affiche une **pastille d'état du serveur** (« Vérification… »,
+« Serveur en ligne » en vert, « Serveur hors ligne » en rouge), vérifiée à chaque retour sur
+l'écran et au clic sur la pastille.
+
+**Ancienne configuration locale (facultative)** : pour utiliser l'API sur le PC,
 
 ```bash
 adb reverse tcp:8000 tcp:8000
