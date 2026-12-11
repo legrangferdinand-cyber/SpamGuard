@@ -255,3 +255,7 @@ Procédure de test :
 Les erreurs réseau restent gérées par `AnalyseRepository.executer(...)` : nom de l'exception,
 message et journalisation `Log.e("SpamGuard", …)`. En mode local, la pastille passe
 immédiatement au rouge si l'API du PC n'est pas démarrée.
+
+> **Capture réelle sur téléphone** (Pixel 7a, Android 17) : `captures/bonus_locale_usb_hadja.png`
+> — mode « API : Locale (USB) », pastille « Serveur en ligne », verdict « Arnaque probable 100 % »
+> obtenu via l'API FastAPI du PC (`adb reverse tcp:8000 tcp:8000`).
