@@ -70,7 +70,8 @@ livraison individuelle.
 > **Remarque sur le nom de branche demandé par le PDF.** Le sujet mentionne une PR
 > `feature/api-hebergee → develop`. Cette branche appartient au travail du binôme ; la partie
 > individuelle de HADJA BEBE a donc été livrée sur sa branche personnelle `reponse-hadja`
-> (PR #19), puis complétée par le bonus sur la même branche. Aucun historique n'a été réécrit.
+> (PR #19), puis complétée par le bonus sur la même branche (PR #20). Aucun historique n'a été
+> réécrit.
 
 ## Compiler et lancer
 
@@ -132,5 +133,4 @@ reste HTTPS-only, conformément à la Partie B.
 
 Le dépôt est **public** : aucune invitation n'est nécessaire. Lien direct :
 <https://github.com/legrangferdinand-cyber/SpamGuard>. La branche par défaut `develop`
-contient la partie finale individuelle (PR #19) ; les commits du bonus sont sur
-`reponse-hadja`.
+contient la partie finale individuelle (PR #19) et le bonus local / serveur (PR #20).
