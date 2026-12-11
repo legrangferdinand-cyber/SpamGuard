@@ -10,6 +10,13 @@
         app:showAsAction="always" />
 
     <item
+        android:id="@+id/action_source_api"
+        android:icon="@drawable/ic_cloud"
+        android:title="@string/menu_source_api"
+        app:iconTint="@color/on_primary"
+        app:showAsAction="always" />
+
+    <item
         android:id="@+id/action_modele"
         android:icon="@drawable/ic_info"
         android:title="@string/menu_modele"

@@ -25,8 +25,12 @@ import retrofit2.Response;
 public class AnalyseRepository {
 
     private static AnalyseRepository instance;
-    private final ApiService api = RetrofitClient.getApi();
     private final MutableLiveData<List<Analyse>> historique = new MutableLiveData<>(new ArrayList<>());
+
+    /** Récupérée à chaque appel : l'URL de base peut changer via le bonus local/serveur. */
+    private ApiService api() {
+        return RetrofitClient.getApi();
+    }
 
     public static synchronized AnalyseRepository getInstance() {
         if (instance == null) {
@@ -40,7 +44,7 @@ public class AnalyseRepository {
     }
 
     public void analyser(String texte, Rappel<ReponseAnalyse> rappel) {
-        executer(api.analyser(new RequeteAnalyse(texte)), resultat -> {
+        executer(api().analyser(new RequeteAnalyse(texte)), resultat -> {
             if (resultat.etat == Resultat.Etat.SUCCES) {
                 List<Analyse> liste = new ArrayList<>(historique.getValue());
                 liste.add(0, new Analyse(texte, resultat.donnees));
@@ -51,11 +55,11 @@ public class AnalyseRepository {
     }
 
     public void infosModele(Rappel<InfosModele> rappel) {
-        executer(api.infosModele(), rappel);
+        executer(api().infosModele(), rappel);
     }
 
     public void verifierServeur(Rappel<EtatServeur> rappel) {
-        executer(api.etatServeur(), rappel);
+        executer(api().etatServeur(), rappel);
     }
 
     public void viderHistorique() {

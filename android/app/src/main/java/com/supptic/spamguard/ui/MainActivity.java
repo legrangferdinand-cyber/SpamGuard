@@ -5,11 +5,16 @@ import android.content.ClipboardManager;
 import android.content.Intent;
 import android.content.res.ColorStateList;
 import android.os.Bundle;
+import android.text.InputType;
 import android.view.View;
+import android.view.ViewGroup;
 import android.view.inputmethod.InputMethodManager;
+import android.widget.EditText;
+import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.TextView;
 
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
 import androidx.core.widget.ImageViewCompat;
@@ -27,6 +32,7 @@ import com.supptic.spamguard.R;
 import com.supptic.spamguard.data.Resultat;
 import com.supptic.spamguard.model.EtatServeur;
 import com.supptic.spamguard.model.ReponseAnalyse;
+import com.supptic.spamguard.network.ApiConfig;
 import com.supptic.spamguard.viewmodel.AnalyseViewModel;
 
 public class MainActivity extends AppCompatActivity {
@@ -37,17 +43,23 @@ public class MainActivity extends AppCompatActivity {
     private LinearProgressIndicator progress;
     private MaterialCardView cardResultat;
     private Chip chipServeur;
+    private Chip chipSource;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
 
+        // Bonus : applique la source d'API mémorisée (serveur ou PC local) avant tout appel.
+        ApiConfig.appliquer(this);
+
         tilMessage = findViewById(R.id.tilMessage);
         btnAnalyser = findViewById(R.id.btnAnalyser);
         progress = findViewById(R.id.progress);
         cardResultat = findViewById(R.id.cardResultat);
         chipServeur = findViewById(R.id.chipServeur);
+        chipSource = findViewById(R.id.chipSource);
+        mettreAJourSourceApi();
 
         // Menu de la barre
         MaterialToolbar toolbar = findViewById(R.id.toolbar);
@@ -58,6 +70,10 @@ public class MainActivity extends AppCompatActivity {
             }
             if (item.getItemId() == R.id.action_modele) {
                 startActivity(new Intent(this, ModeleActivity.class));
+                return true;
+            }
+            if (item.getItemId() == R.id.action_source_api) {
+                choisirSourceApi();
                 return true;
             }
             return false;
@@ -100,6 +116,7 @@ public class MainActivity extends AppCompatActivity {
         // Pastille d'état du serveur : vérification au retour sur l'écran et au clic
         viewModel.getServeur().observe(this, this::afficherEtatServeur);
         chipServeur.setOnClickListener(v -> viewModel.verifierServeur());
+        chipSource.setOnClickListener(v -> choisirSourceApi());
     }
 
     @Override
@@ -131,6 +148,70 @@ public class MainActivity extends AppCompatActivity {
         }
         chipServeur.setText(texte);
         chipServeur.setChipBackgroundColor(ColorStateList.valueOf(fond));
+    }
+
+    /** Affiche la source d'API active dans la seconde pastille. */
+    private void mettreAJourSourceApi() {
+        chipSource.setText(getString(R.string.source_api_prefix, ApiConfig.libelleMode(this)));
+    }
+
+    /** Bonus « bascule local / serveur » : choix de l'URL de l'API à l'exécution. */
+    private void choisirSourceApi() {
+        int mode = ApiConfig.getMode(this);
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.dialog_source_titre)
+                .setSingleChoiceItems(ApiConfig.libellesMenu(this), mode, (dialog, which) -> {
+                    dialog.dismiss();
+                    if (which == ApiConfig.MODE_PERSONNALISEE) {
+                        saisirUrlPersonnalisee();
+                    } else {
+                        appliquerModeApi(which);
+                    }
+                })
+                .setNegativeButton(R.string.annuler, null)
+                .show();
+    }
+
+    private void saisirUrlPersonnalisee() {
+        EditText champ = new EditText(this);
+        champ.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI);
+        champ.setHint(R.string.source_url_hint);
+        champ.setText(ApiConfig.getUrlPersonnalisee(this));
+        champ.setSelection(champ.getText().length());
+
+        int marge = Math.round(20 * getResources().getDisplayMetrics().density);
+        FrameLayout conteneur = new FrameLayout(this);
+        conteneur.setPadding(marge, marge / 2, marge, 0);
+        conteneur.addView(champ, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT));
+
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.source_personnalisee_titre)
+                .setView(conteneur)
+                .setPositiveButton(R.string.valider, (dialog, which) -> {
+                    String url = champ.getText() != null ? champ.getText().toString() : null;
+                    if (!ApiConfig.estValide(url)) {
+                        Snackbar.make(findViewById(R.id.racine),
+                                R.string.source_url_invalide, Snackbar.LENGTH_LONG).show();
+                        return;
+                    }
+                    ApiConfig.setUrlPersonnalisee(this, url);
+                    appliquerModeApi(ApiConfig.MODE_PERSONNALISEE);
+                })
+                .setNegativeButton(R.string.annuler, null)
+                .show();
+    }
+
+    /** Enregistre le mode, reconstruit Retrofit et relance la vérification de santé. */
+    private void appliquerModeApi(int mode) {
+        ApiConfig.setMode(this, mode);
+        ApiConfig.appliquer(this);
+        mettreAJourSourceApi();
+        viewModel.verifierServeur();
+        Snackbar.make(findViewById(R.id.racine),
+                getString(R.string.source_changee, ApiConfig.getBaseUrl(this)),
+                Snackbar.LENGTH_LONG).show();
     }
 
     private void lancerAnalyse() {

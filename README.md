@@ -195,11 +195,23 @@ L'en-tête de l'écran d'analyse affiche une **pastille d'état du serveur** («
 « Serveur en ligne » en vert, « Serveur hors ligne » en rouge), vérifiée à chaque retour sur
 l'écran et au clic sur la pastille.
 
-**Ancienne configuration locale (facultative)** : pour utiliser l'API sur le PC,
+**Bonus — bascule local / serveur (sans recompiler)** : le menu **⋮ → Source de l'API**
+permet de choisir l'URL à l'exécution :
+
+- **Serveur hébergé** (HTTPS) — mode par défaut ;
+- **PC local — émulateur** : `http://10.0.2.2:8000/` ;
+- **PC local — téléphone USB** : `http://127.0.0.1:8000/`, après
+  `adb reverse tcp:8000 tcp:8000` ;
+- **URL personnalisée** : par exemple l'IP du PC en Wi-Fi (`http://192.168.1.10:8000/`).
+
+Le choix est mémorisé dans `SharedPreferences` et rappelé par la pastille `API : …` de
+l'en-tête ; il s'applique à la vérification de santé, aux analyses et à l'écran « À propos du
+modèle ». Le build **debug** autorise le HTTP en clair pour joindre le PC local ; le build
+**release** reste HTTPS-only (Partie B inchangée).
 
 ```bash
 adb reverse tcp:8000 tcp:8000
-cd android && gradlew assembleDebug -PapiBaseUrl=http://127.0.0.1:8000/
+cd android && gradlew assembleDebug
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 ```
 
