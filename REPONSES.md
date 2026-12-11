@@ -35,6 +35,14 @@ du vocabulaire appris et ne pèsent donc pas en faveur du spam. Pour corriger ce
 un jeu de données francophone (ou multilingue) et réentraîner le modèle, ou au minimum ajouter
 une étape de traduction/normalisation avant l'analyse.
 
+> **Capture réelle** (Pixel 7a, Android 17) : `captures/limite_francais_hadja.png` — message
+> « FELICITATIONS. Vous avez gagne 500000 FCFA… » classé « Message fiable », 87 %.
+>
+> **Nuance importante** : la même phrase **avec accents** (« FÉLICITATIONS », « gagné ») est au
+> contraire classée **spam à 99,5 %** par le modèle hors application. Les accents changent les
+> tokens et rendent la prédiction instable : c'est une illustration de plus de la limite d'un
+> modèle appris sur un corpus anglais.
+
 ## Étape 5 — Que devient l'historique après fermeture complète ?
 
 **L'historique est perdu** : après fermeture complète de l'application puis réouverture, la
