@@ -156,6 +156,14 @@ Partie finale — pastille d'état du serveur, prises sur mon téléphone réel 
 |---|---|
 | ![](captures/pastille_verte_hadja.png) | ![](captures/pastille_rouge_hadja.png) |
 
+Bonus « bascule local / serveur » sur téléphone réel (Pixel 7a, Android 17), API FastAPI du PC
+jointe via `adb reverse` — mode **« API : Locale (USB) »**, serveur en ligne et verdict rendu par
+l'API locale :
+
+| API locale (USB) + analyse |
+|---|
+| ![](captures/bonus_locale_usb_hadja.png) |
+
 
 ## Lancer l'API
 
