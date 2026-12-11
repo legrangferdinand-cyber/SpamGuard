@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Configuration réseau du build DEBUG.
+  Le trafic en clair n'est autorisé que pour le développement local
+  (émulateur 10.0.2.2, adb reverse 127.0.0.1, IP du PC en Wi-Fi).
+  Ce fichier n'est PAS inclus dans l'APK release : celui-ci reste HTTPS-only.
+-->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true" />
+</network-security-config>

@@ -12,6 +12,7 @@ import com.google.android.material.progressindicator.LinearProgressIndicator;
 import com.supptic.spamguard.R;
 import com.supptic.spamguard.data.Resultat;
 import com.supptic.spamguard.model.InfosModele;
+import com.supptic.spamguard.network.ApiConfig;
 import com.supptic.spamguard.viewmodel.AnalyseViewModel;
 
 import java.util.Locale;
@@ -22,6 +23,9 @@ public class ModeleActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_modele);
+
+        // Bonus : respecter la source d'API choisie (serveur ou PC local).
+        ApiConfig.appliquer(this);
 
         MaterialToolbar toolbar = findViewById(R.id.toolbar);
         toolbar.setNavigationOnClickListener(v -> finish());

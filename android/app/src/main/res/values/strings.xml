@@ -32,6 +32,24 @@
     <!-- Menu -->
     <string name="menu_historique">Historique</string>
     <string name="menu_modele">À propos du modèle</string>
+    <string name="menu_source_api">Source de l\'API</string>
+
+    <!-- Bonus : bascule local / serveur -->
+    <string name="dialog_source_titre">Source de l\'API</string>
+    <string name="source_api_prefix">API : %1$s</string>
+    <string name="source_api_serveur">Hébergée</string>
+    <string name="source_api_locale_emulateur">Locale (émulateur)</string>
+    <string name="source_api_locale_usb">Locale (USB)</string>
+    <string name="source_api_personnalisee">Personnalisée</string>
+    <string name="source_serveur">Serveur hébergé — https://spamguard.sikapal.org/</string>
+    <string name="source_local_emulateur">PC local — émulateur (10.0.2.2:8000)</string>
+    <string name="source_local_usb">PC local — téléphone USB (127.0.0.1:8000)</string>
+    <string name="source_personnalisee">URL personnalisée… (%1$s)</string>
+    <string name="source_personnalisee_titre">URL personnalisée</string>
+    <string name="source_url_hint">http://192.168.1.10:8000/</string>
+    <string name="source_url_invalide">URL invalide : utilisez http:// ou https://</string>
+    <string name="source_changee">Source de l\'API : %1$s</string>
+    <string name="valider">Valider</string>
 
     <!-- Historique -->
     <string name="titre_historique">Historique</string>

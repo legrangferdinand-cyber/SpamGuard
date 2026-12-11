@@ -124,6 +124,9 @@ Java qui correspond à la réponse de `/api/analyser` est `model/ReponseAnalyse.
    fichier `res/xml/network_security_config.xml` (ils n'autorisaient le HTTP en clair que
    vers `localhost`, `127.0.0.1` et `10.0.2.2`).
    **Conservé** : la permission `android.permission.INTERNET`, indispensable.
+   > Le bonus « bascule local / serveur » ajoute plus bas une configuration réseau
+   > **limitée au build `debug`** pour joindre le PC local ; l'APK `release` (celui de la
+   > Partie B) reste sans configuration et n'autorise que le HTTPS.
 
 3. Ancienne version désinstallée puis nouvelle version installée sur le téléphone réel
    (voir la procédure `adb` du README).
@@ -213,3 +216,42 @@ message renvoyé par l'API.
 Ce fichier ne servait qu'à autoriser le **HTTP en clair** vers les adresses de développement
 (`localhost`, `127.0.0.1`, `10.0.2.2`). L'API hébergée est en **HTTPS**, chiffré avec un
 certificat reconnu : Android l'autorise par défaut. La permission `INTERNET` suffit donc.
+Le bonus « bascule local / serveur » ne rétablit ce fichier que pour le build **debug**
+(voir ci-dessous), jamais pour l'APK release.
+
+### Bonus — bascule local / serveur (+2)
+
+L'application peut désormais changer d'URL d'API **sans recompiler** : le mode choisi est
+mémorisé dans `SharedPreferences` et appliqué à `RetrofitClient` au démarrage.
+
+| Élément | Rôle |
+|---|---|
+| `network/ApiConfig.java` | Modes `SERVEUR`, `LOCAL_EMULATEUR`, `LOCAL_USB`, `PERSONNALISEE` ; lecture/écriture du choix ; normalisation de l'URL (barre finale obligatoire). |
+| `network/RetrofitClient.java` | `setBaseUrl(...)` reconstruit le client Retrofit avec la nouvelle URL. |
+| `data/AnalyseRepository.java` | Récupère `RetrofitClient.getApi()` **à chaque appel** (plus de référence figée). |
+| `ui/MainActivity.java` | Option de menu « Source de l'API », pastille `chipSource`, boîte de dialogue à choix unique, saisie d'une URL personnalisée. |
+| `res/menu/menu_main.xml` | Nouvelle entrée `action_source_api`. |
+| `res/layout/activity_main.xml` | `chipSource` affiche en clair le mode actif (« API : Hébergée / Locale / Personnalisée »). |
+| `src/debug/AndroidManifest.xml` + `src/debug/res/xml/network_security_config.xml` | Autorise le HTTP en clair **uniquement dans le build debug** pour joindre le PC local. |
+
+Modes proposés :
+
+| Mode | URL | Usage |
+|---|---|---|
+| Serveur hébergé | `https://spamguard.sikapal.org/` | défaut, téléphone réel |
+| PC local — émulateur | `http://10.0.2.2:8000/` | émulateur Android |
+| PC local — téléphone USB | `http://127.0.0.1:8000/` | `adb reverse tcp:8000 tcp:8000` |
+| URL personnalisée | par ex. `http://192.168.1.10:8000/` | téléphone sur le même Wi-Fi que le PC |
+
+Procédure de test :
+
+1. lancer l'API : `uvicorn main:app --host 0.0.0.0 --port 8000` ;
+2. pour un téléphone USB : `adb reverse tcp:8000 tcp:8000` ;
+3. dans l'app, menu **⋮ → Source de l'API**, choisir le mode ; la pastille de source et la
+   pastille d'état se mettent à jour, et un message confirme l'URL active ;
+4. analyser un SMS : le verdict vient de l'API locale ; couper l'API puis relancer une
+   analyse affiche l'erreur réseau détaillée (`onFailure`), sans changer de code.
+
+Les erreurs réseau restent gérées par `AnalyseRepository.executer(...)` : nom de l'exception,
+message et journalisation `Log.e("SpamGuard", …)`. En mode local, la pastille passe
+immédiatement au rouge si l'API du PC n'est pas démarrée.
