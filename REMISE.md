@@ -128,6 +128,7 @@ reste HTTPS-only, conformément à la Partie B.
 | Build Android `:app:assembleRelease` | **BUILD SUCCESSFUL** |
 | Émulateur | pastille verte en ligne, carte rouge « Arnaque probable », pastille rouge hors ligne, log `ConnectException` / `ECONNREFUSED` |
 | Téléphone réel — bonus local / serveur | bascule « PC local — USB », pastille verte, analyse « Arnaque probable 100 % » via l'API du PC (capture `captures/bonus_locale_usb_hadja.png`) |
+| Téléphone réel — limite français | message d'arnaque FR (sans accents) classé à tort « Message fiable » 87 % (capture `captures/limite_francais_hadja.png`) |
 | Téléphone réel | captures pastille verte et rouge (mode avion) fournies |
 
 ## Accès pour le professeur
