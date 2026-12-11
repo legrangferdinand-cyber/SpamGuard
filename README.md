@@ -164,12 +164,13 @@ l'API locale :
 |---|
 | ![](captures/bonus_locale_usb_hadja.png) |
 
-Limite du modèle — message d'arnaque **en français** (sans accents) classé à tort
-**« Message fiable » 87 %** (faux négatif dû à l'entraînement sur des SMS anglais) :
+Limite du modèle — deux messages d'arnaque **en français** sur le téléphone réel. Le même type de
+message donne deux verdicts opposés selon sa longueur et son contenu (faux négatif dû à
+l'entraînement sur des SMS anglais) :
 
-| Limite français |
-|---|
-| ![](captures/limite_francais_hadja.png) |
+| Message court → **« Message fiable » 87 %** (faux négatif) | Message long → **« Arnaque probable » 98 %** |
+|---|---|
+| ![](captures/limite_francais_hadja.png) | ![](captures/arnaque_francais_long_hadja.png) |
 
 
 ## Lancer l'API

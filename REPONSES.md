@@ -42,6 +42,12 @@ une étape de traduction/normalisation avant l'analyse.
 > contraire classée **spam à 99,5 %** par le modèle hors application. Les accents changent les
 > tokens et rendent la prédiction instable : c'est une illustration de plus de la limite d'un
 > modèle appris sur un corpus anglais.
+>
+> **Comparaison sur téléphone** : un message d'arnaque français **plus long** (montant, lien
+> `http://`, code gagnant, frais de dossier, service client) est lui classé
+> **« Arnaque probable », 98 %** (`captures/arnaque_francais_long_hadja.png`). Le verdict dépend
+> donc fortement des indices proches de l'anglais (`http`, `code`, `service client`, `24 h`) :
+> le modèle n'a pas « compris » le français, il reconnaît des motifs appris.
 
 ## Étape 5 — Que devient l'historique après fermeture complète ?
 
